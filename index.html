@@ -26,16 +26,16 @@
     position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
   }
   .logo-box {
-    width: 44px; height: 44px; border-radius: 10px; background: #fff; color: var(--primary);
-    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
-    overflow: hidden; flex-shrink: 0;
+    width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--primary);
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;
+    overflow: hidden; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.85);
   }
   .logo-box img { width: 100%; height: 100%; object-fit: cover; }
   .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; }
-  .brand p { margin: 2px 0 0; font-size: 12px; opacity: 0.88; }
+  .brand p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
   .tabs {
     display: flex; background: #fff; border-bottom: 1px solid var(--border);
-    position: sticky; top: 72px; z-index: 15; overflow-x: auto;
+    position: sticky; top: 76px; z-index: 15; overflow-x: auto;
   }
   .tab-btn {
     flex: 1; min-width: 110px; padding: 12px 10px; border: none; background: transparent;
@@ -86,17 +86,41 @@
   .badge.paid { background: #dcfce7; color: #166534; }
   .badge.pending { background: #fef3c7; color: #92400e; }
   .badge.udhaar { background: #fee2e2; color: #991b1b; }
-  .qty-controls { display: flex; align-items: center; gap: 6px; }
+  .qty-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .empty { text-align: center; color: var(--muted); padding: 18px 8px; font-size: 13px; }
+  .bill-preview {
+    border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; background: #fff;
+    margin-top: 10px;
+  }
+  .bill-head {
+    display: flex; align-items: center; gap: 12px; border-bottom: 1px dashed #cbd5e1;
+    padding-bottom: 10px; margin-bottom: 10px;
+  }
+  .bill-logo {
+    width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .bill-meta { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+  .qr-box { text-align: center; border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: #fafafa; }
+  .qr-box img { width: 112px; height: 112px; object-fit: contain; display: block; margin: 0 auto; }
+  .qr-box small { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
+  @media print {
+    header, .tabs, #tab-stock, #tab-staff, #billFormCard .row, #billFormCard .btn-row, #billListCard { display: none !important; }
+    body { background: #fff; padding: 0; }
+    main { max-width: 100%; margin: 0; padding: 0; }
+    .bill-preview { border: none; }
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo-box" id="logoBox">HH</div>
+  <div class="logo-box" id="logoBox">
+    <img src="./logo.png" alt="Hind Hardware Logo" onerror="this.remove(); document.getElementById('logoBox').textContent='HH';" />
+  </div>
   <div class="brand">
     <h1>Hind Hardware and Electric</h1>
-    <p>Bokhra, Sitamarhi, Bihar • Stock, Kharcha & Udhaar</p>
+    <p>Bokhra, Sitamarhi, Bihar (843318) • Mob: 9199222322</p>
   </div>
 </header>
 
@@ -107,13 +131,11 @@
 </nav>
 
 <main>
-  <!-- STOCK PANEL -->
   <section id="tab-stock" class="panel active">
     <div class="stats">
       <div class="stat"><div class="label">Total Items</div><div class="value" id="statTotal">0</div></div>
       <div class="stat"><div class="label">Low Stock Alerts</div><div class="value" style="color:var(--danger)" id="statLow">0</div></div>
     </div>
-
     <div class="card">
       <h2>Add / Update Stock Item</h2>
       <div class="row">
@@ -142,7 +164,6 @@
         <button class="btn success" onclick="exportStockCSV()">Export CSV</button>
       </div>
     </div>
-
     <div class="card">
       <div class="row">
         <input id="searchStock" placeholder="Search item or category..." oninput="renderStock()" />
@@ -156,7 +177,6 @@
     </div>
   </section>
 
-  <!-- STAFF KHARCHA PANEL -->
   <section id="tab-staff" class="panel">
     <div class="stats">
       <div class="stat"><div class="label">Total Kharcha</div><div class="value" id="statStaffTotal">₹0</div></div>
@@ -184,34 +204,71 @@
     </div>
   </section>
 
-  <!-- CUSTOMER BILLS PANEL -->
   <section id="tab-bills" class="panel">
     <div class="stats">
       <div class="stat"><div class="label">Total Bills</div><div class="value" id="statBillTotal">₹0</div></div>
       <div class="stat"><div class="label">Total Udhaar</div><div class="value" style="color:var(--danger)" id="statBillUdhaar">₹0</div></div>
     </div>
-    <div class="card">
+
+    <div class="card" id="billFormCard">
       <h2>Add Customer Bill</h2>
       <div class="row">
-        <input id="custName" placeholder="Customer name" />
-        <input id="billAmt" type="number" placeholder="Amount (₹)" />
+        <input id="custName" placeholder="Customer name" oninput="syncBillPreview()" />
+        <input id="custPhone" type="tel" placeholder="Customer WhatsApp (10 digit)" oninput="syncBillPreview()" />
+        <input id="billAmt" type="number" placeholder="Amount (₹)" oninput="syncBillPreview()" />
       </div>
       <div class="row">
-        <input id="billNote" placeholder="Items / Note" />
-        <select id="billStatus"><option>Paid</option><option>Pending</option><option>Udhaar</option></select>
-        <input id="billDate" type="date" />
+        <input id="billNote" placeholder="Items / Note" oninput="syncBillPreview()" />
+        <select id="billStatus" onchange="syncBillPreview()"><option>Paid</option><option>Pending</option><option>Udhaar</option></select>
+        <input id="billDate" type="date" onchange="syncBillPreview()" />
       </div>
       <div class="btn-row">
         <button class="btn" onclick="addCustomerBill()">Save Bill</button>
+        <button class="btn success" onclick="shareActiveBillWhatsApp()">WhatsApp Bill</button>
+        <button class="btn accent" onclick="shareActiveBillAny()">Share / App</button>
+        <button class="btn secondary" onclick="window.print()">Print / PDF</button>
+      </div>
+
+      <div class="bill-preview" id="billPreview">
+        <div class="bill-head">
+          <img src="./logo.png" alt="Logo" class="bill-logo" onerror="this.style.display='none'" />
+          <div>
+            <strong style="font-size:15px;">Hind Hardware and Electric</strong>
+            <div style="font-size:12px;color:var(--muted);">Bokhra, Sitamarhi, Bihar (843318) • Mob: 9199222322</div>
+          </div>
+        </div>
+        <div class="bill-meta">
+          <div style="font-size:13px;line-height:1.55;">
+            <div><strong>Customer:</strong> <span id="prevCust">-</span></div>
+            <div><strong>Date:</strong> <span id="prevDate">-</span> • <strong>Status:</strong> <span id="prevStatus">Paid</span></div>
+            <div><strong>Items:</strong> <span id="prevNote">General bill</span></div>
+            <div style="font-size:16px;margin-top:4px;"><strong>Total: ₹<span id="prevAmt">0</span></strong></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Pay to: MD REZAULLAH • UPI: 9576848425@barodampay</div>
+          </div>
+          <div class="qr-box">
+            <img src="./qr.png" alt="UPI QR Code" onerror="this.alt='qr.png missing'" />
+            <small>Scan to Pay (UPI)</small>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="card">
+
+    <div class="card" id="billListCard">
+      <h2>Saved Bills</h2>
       <div id="billList" class="item-list"></div>
     </div>
   </section>
 </main>
 
 <script>
+const SHOP_INFO = {
+  name: 'Hind Hardware and Electric',
+  address: 'Bokhra, Sitamarhi, Bihar (843318)',
+  phone: '9199222322',
+  upiName: 'MD REZAULLAH',
+  upiId: '9576848425@barodampay'
+};
+
 const STORAGE_KEYS = { stock: 'hh_stock_v1', staff: 'hh_staff_v1', bills: 'hh_bills_v1' };
 const DEFAULT_FULL_LIST = [
   { name: 'CPVC Pipe 1 inch', cat: 'Plumbing', qty: 20, unit: 'pcs', min: 5 },
@@ -240,6 +297,7 @@ const DEFAULT_FULL_LIST = [
 let stock = JSON.parse(localStorage.getItem(STORAGE_KEYS.stock) || '[]');
 let staff = JSON.parse(localStorage.getItem(STORAGE_KEYS.staff) || '[]');
 let bills = JSON.parse(localStorage.getItem(STORAGE_KEYS.bills) || '[]');
+let activeBill = null;
 
 function saveAll() {
   localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify(stock));
@@ -385,19 +443,94 @@ function renderStaff() {
   `).join('');
 }
 
+function getCurrentBillData() {
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    name: document.getElementById('custName').value.trim() || 'Customer',
+    phone: document.getElementById('custPhone').value.trim(),
+    amt: parseFloat(document.getElementById('billAmt').value) || 0,
+    note: document.getElementById('billNote').value.trim() || 'General bill',
+    status: document.getElementById('billStatus').value,
+    date: document.getElementById('billDate').value || today
+  };
+}
+
+function syncBillPreview(customBill) {
+  const b = customBill || getCurrentBillData();
+  activeBill = b;
+  document.getElementById('prevCust').textContent = b.name || '-';
+  document.getElementById('prevDate').textContent = b.date;
+  document.getElementById('prevStatus').textContent = b.status;
+  document.getElementById('prevNote').textContent = b.note || 'General bill';
+  document.getElementById('prevAmt').textContent = Number(b.amt || 0).toFixed(0);
+}
+
+function buildBillText(b) {
+  const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+  return [
+    `*${SHOP_INFO.name}*`,
+    `${SHOP_INFO.address}`,
+    `Mob: ${SHOP_INFO.phone}`,
+    `Date: ${b.date}`,
+    `Customer: ${b.name}`,
+    `Items: ${b.note || 'General bill'}`,
+    `Amount: ₹${Number(b.amt || 0).toFixed(0)} (${b.status})`,
+    `Pay UPI: ${SHOP_INFO.upiId} (${SHOP_INFO.upiName})`,
+    `QR: ${baseUrl}qr.png`
+  ].join('\n');
+}
+
+function shareActiveBillWhatsApp(billObj) {
+  const b = billObj || activeBill || getCurrentBillData();
+  let digits = (b.phone || '').replace(/\D/g, '');
+  if (digits.length === 10) digits = '91' + digits;
+  const text = encodeURIComponent(buildBillText(b));
+  const url = digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`;
+  window.open(url, '_blank');
+}
+
+async function shareActiveBillAny(billObj) {
+  const b = billObj || activeBill || getCurrentBillData();
+  const text = buildBillText(b);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: `${SHOP_INFO.name} Bill`, text });
+      return;
+    } catch (e) {}
+  }
+  window.print();
+}
+
 function addCustomerBill() {
   const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
   const amt = parseFloat(document.getElementById('billAmt').value) || 0;
   const note = document.getElementById('billNote').value.trim();
   const status = document.getElementById('billStatus').value;
   const date = document.getElementById('billDate').value || new Date().toISOString().slice(0,10);
   if (!name || !amt) return alert('Enter customer name and amount');
-  bills.unshift({ id: Date.now(), name, amt, note, status, date });
+  const newBill = { id: Date.now(), name, phone, amt, note, status, date };
+  bills.unshift(newBill);
   saveAll();
+  syncBillPreview(newBill);
   document.getElementById('custName').value = '';
+  document.getElementById('custPhone').value = '';
   document.getElementById('billAmt').value = '';
   document.getElementById('billNote').value = '';
   renderBills();
+}
+
+function loadBillToPreview(id) {
+  const b = bills.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('custName').value = b.name;
+  document.getElementById('custPhone').value = b.phone || '';
+  document.getElementById('billAmt').value = b.amt;
+  document.getElementById('billNote').value = b.note || '';
+  document.getElementById('billStatus').value = b.status;
+  document.getElementById('billDate').value = b.date;
+  syncBillPreview(b);
+  document.getElementById('billPreview').scrollIntoView({ behavior: 'smooth' });
 }
 
 function cycleBillStatus(id) {
@@ -429,9 +562,10 @@ function renderBills() {
     <div class="item">
       <div class="item-info">
         <strong>${b.name} — ₹${b.amt} <span class="badge ${b.status.toLowerCase()}">${b.status}</span></strong>
-        <span>${b.note || 'General bill'} • ${b.date}</span>
+        <span>${b.note || 'General bill'} • ${b.date}${b.phone ? ' • ' + b.phone : ''}</span>
       </div>
       <div class="qty-controls">
+        <button class="btn success sm" onclick="loadBillToPreview(${b.id})">View/Share</button>
         <button class="btn secondary sm" onclick="cycleBillStatus(${b.id})">Status</button>
         <button class="btn danger sm" onclick="deleteBill(${b.id})">×</button>
       </div>
@@ -439,9 +573,11 @@ function renderBills() {
   `).join('');
 }
 
+document.getElementById('billDate').value = new Date().toISOString().slice(0,10);
 renderStock();
 renderStaff();
 renderBills();
+syncBillPreview();
 </script>
 </body>
 </html>
