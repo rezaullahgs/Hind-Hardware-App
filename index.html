@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hind Hardware App</title>
+<style>
+  :root {
+    --primary: #0f4c81;
+    --primary-dark: #0a355c;
+    --accent: #e67e22;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --warning: #d97706;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .logo-box {
+    width: 44px; height: 44px; border-radius: 10px; background: #fff; color: var(--primary);
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+    overflow: hidden; flex-shrink: 0;
+  }
+  .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+  .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; }
+  .brand p { margin: 2px 0 0; font-size: 12px; opacity: 0.88; }
+  .tabs {
+    display: flex; background: #fff; border-bottom: 1px solid var(--border);
+    position: sticky; top: 72px; z-index: 15; overflow-x: auto;
+  }
+  .tab-btn {
+    flex: 1; min-width: 110px; padding: 12px 10px; border: none; background: transparent;
+    font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  main { max-width: 920px; margin: 14px auto; padding: 0 12px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--primary-dark); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .stat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .stat .value { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 8px; }
+  input, select {
+    width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; background: #fff; color: var(--text);
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  button.btn {
+    border: none; border-radius: 8px; padding: 9px 13px; font-size: 13px; font-weight: 600;
+    cursor: pointer; background: var(--primary); color: #fff;
+  }
+  button.btn.secondary { background: #e5e7eb; color: #1f2937; }
+  button.btn.accent { background: var(--accent); color: #fff; }
+  button.btn.success { background: var(--success); color: #fff; }
+  button.btn.danger { background: var(--danger); color: #fff; }
+  button.btn.sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+  .item-list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    background: #fff;
+  }
+  .item.low { border-left: 4px solid var(--danger); background: #fef2f2; }
+  .item-info strong { display: block; font-size: 14px; }
+  .item-info span { font-size: 12px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 600;
+    margin-left: 4px;
+  }
+  .badge.paid { background: #dcfce7; color: #166534; }
+  .badge.pending { background: #fef3c7; color: #92400e; }
+  .badge.udhaar { background: #fee2e2; color: #991b1b; }
+  .qty-controls { display: flex; align-items: center; gap: 6px; }
+  .empty { text-align: center; color: var(--muted); padding: 18px 8px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-box" id="logoBox">HH</div>
+  <div class="brand">
+    <h1>Hind Hardware and Electric</h1>
+    <p>Bokhra, Sitamarhi, Bihar • Stock, Kharcha & Udhaar</p>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('stock', this)">Stock & Items</button>
+  <button class="tab-btn" onclick="switchTab('staff', this)">Staff Kharcha</button>
+  <button class="tab-btn" onclick="switchTab('bills', this)">Customer Bills</button>
+</nav>
+
+<main>
+  <!-- STOCK PANEL -->
+  <section id="tab-stock" class="panel active">
+    <div class="stats">
+      <div class="stat"><div class="label">Total Items</div><div class="value" id="statTotal">0</div></div>
+      <div class="stat"><div class="label">Low Stock Alerts</div><div class="value" style="color:var(--danger)" id="statLow">0</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Add / Update Stock Item</h2>
+      <div class="row">
+        <input id="itemName" placeholder="Item name (e.g., CPVC Pipe 1 inch)" />
+        <select id="itemCat">
+          <option value="Plumbing">Plumbing</option>
+          <option value="Sanitaryware">Sanitaryware</option>
+          <option value="Door Fittings">Door Fittings</option>
+          <option value="Hardware">Hardware</option>
+          <option value="Electrical">Electrical</option>
+          <option value="Handpump">Handpump</option>
+          <option value="Paint & Putty">Paint & Putty</option>
+        </select>
+      </div>
+      <div class="row">
+        <input id="itemQty" type="number" step="0.01" placeholder="Quantity" />
+        <select id="itemUnit">
+          <option>pcs</option><option>kg</option><option>g</option><option>L</option><option>ml</option>
+          <option>box</option><option>m</option><option>ft</option><option>set</option><option>bag</option>
+        </select>
+        <input id="itemMin" type="number" step="0.01" placeholder="Min alert qty" />
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="addStockItem()">Add Item</button>
+        <button class="btn accent" onclick="loadFullList()">Load Full List</button>
+        <button class="btn success" onclick="exportStockCSV()">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <input id="searchStock" placeholder="Search item or category..." oninput="renderStock()" />
+        <select id="filterCat" onchange="renderStock()">
+          <option value="">All Categories</option>
+          <option>Plumbing</option><option>Sanitaryware</option><option>Door Fittings</option>
+          <option>Hardware</option><option>Electrical</option><option>Handpump</option><option>Paint & Putty</option>
+        </select>
+      </div>
+      <div id="stockList" class="item-list"></div>
+    </div>
+  </section>
+
+  <!-- STAFF KHARCHA PANEL -->
+  <section id="tab-staff" class="panel">
+    <div class="stats">
+      <div class="stat"><div class="label">Total Kharcha</div><div class="value" id="statStaffTotal">₹0</div></div>
+      <div class="stat"><div class="label">Pending</div><div class="value" style="color:var(--warning)" id="statStaffPending">₹0</div></div>
+    </div>
+    <div class="card">
+      <h2>Add Staff Expense</h2>
+      <div class="row">
+        <input id="staffName" placeholder="Staff name (e.g., Aftab)" />
+        <select id="staffType">
+          <option>Salary</option><option>Advance</option><option>Chai-Khana</option><option>Transport</option><option>Other</option>
+        </select>
+      </div>
+      <div class="row">
+        <input id="staffAmt" type="number" placeholder="Amount (₹)" />
+        <select id="staffStatus"><option>Paid</option><option>Pending</option></select>
+        <input id="staffDate" type="date" />
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="addStaffExpense()">Save Kharcha</button>
+      </div>
+    </div>
+    <div class="card">
+      <div id="staffList" class="item-list"></div>
+    </div>
+  </section>
+
+  <!-- CUSTOMER BILLS PANEL -->
+  <section id="tab-bills" class="panel">
+    <div class="stats">
+      <div class="stat"><div class="label">Total Bills</div><div class="value" id="statBillTotal">₹0</div></div>
+      <div class="stat"><div class="label">Total Udhaar</div><div class="value" style="color:var(--danger)" id="statBillUdhaar">₹0</div></div>
+    </div>
+    <div class="card">
+      <h2>Add Customer Bill</h2>
+      <div class="row">
+        <input id="custName" placeholder="Customer name" />
+        <input id="billAmt" type="number" placeholder="Amount (₹)" />
+      </div>
+      <div class="row">
+        <input id="billNote" placeholder="Items / Note" />
+        <select id="billStatus"><option>Paid</option><option>Pending</option><option>Udhaar</option></select>
+        <input id="billDate" type="date" />
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="addCustomerBill()">Save Bill</button>
+      </div>
+    </div>
+    <div class="card">
+      <div id="billList" class="item-list"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const STORAGE_KEYS = { stock: 'hh_stock_v1', staff: 'hh_staff_v1', bills: 'hh_bills_v1' };
+const DEFAULT_FULL_LIST = [
+  { name: 'CPVC Pipe 1 inch', cat: 'Plumbing', qty: 20, unit: 'pcs', min: 5 },
+  { name: 'CPVC Elbow 1 inch', cat: 'Plumbing', qty: 40, unit: 'pcs', min: 10 },
+  { name: 'UPVC Tee 1 inch', cat: 'Plumbing', qty: 25, unit: 'pcs', min: 8 },
+  { name: 'Teflon Tape', cat: 'Plumbing', qty: 30, unit: 'pcs', min: 10 },
+  { name: 'CPVC Solvent Cement', cat: 'Plumbing', qty: 10, unit: 'pcs', min: 3 },
+  { name: 'Brass Bib Cock', cat: 'Sanitaryware', qty: 12, unit: 'pcs', min: 4 },
+  { name: 'Angle Valve', cat: 'Sanitaryware', qty: 15, unit: 'pcs', min: 5 },
+  { name: 'PVC Flush Tank', cat: 'Sanitaryware', qty: 4, unit: 'pcs', min: 2 },
+  { name: 'SS Hinges 4 inch', cat: 'Door Fittings', qty: 30, unit: 'pcs', min: 10 },
+  { name: 'Tower Bolt 6 inch', cat: 'Door Fittings', qty: 20, unit: 'pcs', min: 6 },
+  { name: 'Door Aldrop 10 inch', cat: 'Door Fittings', qty: 10, unit: 'pcs', min: 3 },
+  { name: 'Iron Nails 2 inch', cat: 'Hardware', qty: 25, unit: 'kg', min: 5 },
+  { name: 'Binding Wire', cat: 'Hardware', qty: 18, unit: 'kg', min: 5 },
+  { name: 'Asbestos Hook Set', cat: 'Hardware', qty: 12, unit: 'set', min: 4 },
+  { name: 'Handpump Handle', cat: 'Handpump', qty: 6, unit: 'pcs', min: 2 },
+  { name: 'Handpump Washer Set', cat: 'Handpump', qty: 15, unit: 'set', min: 5 },
+  { name: 'Copper Wire 2.5 sq mm', cat: 'Electrical', qty: 6, unit: 'box', min: 2 },
+  { name: 'Modular Switch 10A', cat: 'Electrical', qty: 40, unit: 'pcs', min: 10 },
+  { name: 'Modular Socket 16A', cat: 'Electrical', qty: 18, unit: 'pcs', min: 5 },
+  { name: 'Wall Putty 20 kg', cat: 'Paint & Putty', qty: 10, unit: 'bag', min: 3 },
+  { name: 'Acrylic Distemper', cat: 'Paint & Putty', qty: 8, unit: 'L', min: 2 }
+];
+
+let stock = JSON.parse(localStorage.getItem(STORAGE_KEYS.stock) || '[]');
+let staff = JSON.parse(localStorage.getItem(STORAGE_KEYS.staff) || '[]');
+let bills = JSON.parse(localStorage.getItem(STORAGE_KEYS.bills) || '[]');
+
+function saveAll() {
+  localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify(stock));
+  localStorage.setItem(STORAGE_KEYS.staff, JSON.stringify(staff));
+  localStorage.setItem(STORAGE_KEYS.bills, JSON.stringify(bills));
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function addStockItem() {
+  const name = document.getElementById('itemName').value.trim();
+  const cat = document.getElementById('itemCat').value;
+  const qty = parseFloat(document.getElementById('itemQty').value) || 0;
+  const unit = document.getElementById('itemUnit').value;
+  const min = parseFloat(document.getElementById('itemMin').value) || 0;
+  if (!name) return alert('Enter item name');
+  stock.unshift({ id: Date.now(), name, cat, qty, unit, min });
+  saveAll();
+  document.getElementById('itemName').value = '';
+  document.getElementById('itemQty').value = '';
+  document.getElementById('itemMin').value = '';
+  renderStock();
+}
+
+function loadFullList() {
+  const existing = new Set(stock.map(i => i.name.toLowerCase()));
+  DEFAULT_FULL_LIST.forEach((item, idx) => {
+    if (!existing.has(item.name.toLowerCase())) {
+      stock.push({ id: Date.now() + idx, ...item });
+    }
+  });
+  saveAll();
+  renderStock();
+}
+
+function changeQty(id, delta) {
+  const item = stock.find(i => i.id === id);
+  if (!item) return;
+  item.qty = Math.max(0, +(item.qty + delta).toFixed(2));
+  saveAll();
+  renderStock();
+}
+
+function deleteStock(id) {
+  stock = stock.filter(i => i.id !== id);
+  saveAll();
+  renderStock();
+}
+
+function renderStock() {
+  const q = document.getElementById('searchStock').value.toLowerCase();
+  const fc = document.getElementById('filterCat').value;
+  const filtered = stock.filter(i =>
+    (!fc || i.cat === fc) &&
+    (i.name.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q))
+  );
+  document.getElementById('statTotal').textContent = stock.length;
+  document.getElementById('statLow').textContent = stock.filter(i => i.qty <= i.min).length;
+  const list = document.getElementById('stockList');
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">No items yet. Tap <b>Load Full List</b> to add starter hardware stock.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(i => `
+    <div class="item ${i.qty <= i.min ? 'low' : ''}">
+      <div class="item-info">
+        <strong>${i.name}</strong>
+        <span>${i.cat} • Min alert: ${i.min} ${i.unit}</span>
+      </div>
+      <div class="qty-controls">
+        <button class="btn secondary sm" onclick="changeQty(${i.id}, -1)">-</button>
+        <strong>${i.qty} ${i.unit}</strong>
+        <button class="btn sm" onclick="changeQty(${i.id}, 1)">+</button>
+        <button class="btn danger sm" onclick="deleteStock(${i.id})">×</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function exportStockCSV() {
+  const rows = [['Name', 'Category', 'Quantity', 'Unit', 'Min Alert']];
+  stock.forEach(i => rows.push([`"${i.name.replace(/"/g,'""')}"`, i.cat, i.qty, i.unit, i.min]));
+  const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'hind-hardware-stock.csv';
+  a.click();
+}
+
+function addStaffExpense() {
+  const name = document.getElementById('staffName').value.trim();
+  const type = document.getElementById('staffType').value;
+  const amt = parseFloat(document.getElementById('staffAmt').value) || 0;
+  const status = document.getElementById('staffStatus').value;
+  const date = document.getElementById('staffDate').value || new Date().toISOString().slice(0,10);
+  if (!name || !amt) return alert('Enter staff name and amount');
+  staff.unshift({ id: Date.now(), name, type, amt, status, date });
+  saveAll();
+  document.getElementById('staffAmt').value = '';
+  renderStaff();
+}
+
+function toggleStaffStatus(id) {
+  const s = staff.find(x => x.id === id);
+  if (!s) return;
+  s.status = s.status === 'Paid' ? 'Pending' : 'Paid';
+  saveAll();
+  renderStaff();
+}
+
+function deleteStaff(id) {
+  staff = staff.filter(x => x.id !== id);
+  saveAll();
+  renderStaff();
+}
+
+function renderStaff() {
+  const total = staff.reduce((a, b) => a + b.amt, 0);
+  const pending = staff.filter(x => x.status === 'Pending').reduce((a, b) => a + b.amt, 0);
+  document.getElementById('statStaffTotal').textContent = '₹' + total.toFixed(0);
+  document.getElementById('statStaffPending').textContent = '₹' + pending.toFixed(0);
+  const list = document.getElementById('staffList');
+  if (!staff.length) {
+    list.innerHTML = '<div class="empty">No staff kharcha recorded yet.</div>';
+    return;
+  }
+  list.innerHTML = staff.map(s => `
+    <div class="item">
+      <div class="item-info">
+        <strong>${s.name} — ₹${s.amt} <span class="badge ${s.status.toLowerCase()}">${s.status}</span></strong>
+        <span>${s.type} • ${s.date}</span>
+      </div>
+      <div class="qty-controls">
+        <button class="btn secondary sm" onclick="toggleStaffStatus(${s.id})">Toggle</button>
+        <button class="btn danger sm" onclick="deleteStaff(${s.id})">×</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addCustomerBill() {
+  const name = document.getElementById('custName').value.trim();
+  const amt = parseFloat(document.getElementById('billAmt').value) || 0;
+  const note = document.getElementById('billNote').value.trim();
+  const status = document.getElementById('billStatus').value;
+  const date = document.getElementById('billDate').value || new Date().toISOString().slice(0,10);
+  if (!name || !amt) return alert('Enter customer name and amount');
+  bills.unshift({ id: Date.now(), name, amt, note, status, date });
+  saveAll();
+  document.getElementById('custName').value = '';
+  document.getElementById('billAmt').value = '';
+  document.getElementById('billNote').value = '';
+  renderBills();
+}
+
+function cycleBillStatus(id) {
+  const order = ['Paid', 'Pending', 'Udhaar'];
+  const b = bills.find(x => x.id === id);
+  if (!b) return;
+  b.status = order[(order.indexOf(b.status) + 1) % order.length];
+  saveAll();
+  renderBills();
+}
+
+function deleteBill(id) {
+  bills = bills.filter(x => x.id !== id);
+  saveAll();
+  renderBills();
+}
+
+function renderBills() {
+  const total = bills.reduce((a, b) => a + b.amt, 0);
+  const udhaar = bills.filter(x => x.status === 'Udhaar').reduce((a, b) => a + b.amt, 0);
+  document.getElementById('statBillTotal').textContent = '₹' + total.toFixed(0);
+  document.getElementById('statBillUdhaar').textContent = '₹' + udhaar.toFixed(0);
+  const list = document.getElementById('billList');
+  if (!bills.length) {
+    list.innerHTML = '<div class="empty">No customer bills yet.</div>';
+    return;
+  }
+  list.innerHTML = bills.map(b => `
+    <div class="item">
+      <div class="item-info">
+        <strong>${b.name} — ₹${b.amt} <span class="badge ${b.status.toLowerCase()}">${b.status}</span></strong>
+        <span>${b.note || 'General bill'} • ${b.date}</span>
+      </div>
+      <div class="qty-controls">
+        <button class="btn secondary sm" onclick="cycleBillStatus(${b.id})">Status</button>
+        <button class="btn danger sm" onclick="deleteBill(${b.id})">×</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderStock();
+renderStaff();
+renderBills();
+</script>
+</body>
+</html>
