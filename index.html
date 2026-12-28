@@ -1,583 +1,670 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Hind Hardware App</title>
-<style>
-  :root {
-    --primary: #0f4c81;
-    --primary-dark: #0a355c;
-    --accent: #e67e22;
-    --bg: #f4f6f9;
-    --card: #ffffff;
-    --text: #1f2937;
-    --muted: #6b7280;
-    --border: #e5e7eb;
-    --danger: #dc2626;
-    --success: #16a34a;
-    --warning: #d97706;
-  }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
-  header {
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px;
-    position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-  }
-  .logo-box {
-    width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--primary);
-    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;
-    overflow: hidden; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.85);
-  }
-  .logo-box img { width: 100%; height: 100%; object-fit: cover; }
-  .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; }
-  .brand p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
-  .tabs {
-    display: flex; background: #fff; border-bottom: 1px solid var(--border);
-    position: sticky; top: 76px; z-index: 15; overflow-x: auto;
-  }
-  .tab-btn {
-    flex: 1; min-width: 110px; padding: 12px 10px; border: none; background: transparent;
-    font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer;
-    border-bottom: 3px solid transparent;
-  }
-  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-  main { max-width: 920px; margin: 14px auto; padding: 0 12px; }
-  .panel { display: none; }
-  .panel.active { display: block; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-  }
-  .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--primary-dark); }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
-  .stat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-  .stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-  .stat .value { font-size: 18px; font-weight: 700; margin-top: 2px; }
-  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 8px; }
-  input, select {
-    width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
-    font-size: 14px; background: #fff; color: var(--text);
-  }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  button.btn {
-    border: none; border-radius: 8px; padding: 9px 13px; font-size: 13px; font-weight: 600;
-    cursor: pointer; background: var(--primary); color: #fff;
-  }
-  button.btn.secondary { background: #e5e7eb; color: #1f2937; }
-  button.btn.accent { background: var(--accent); color: #fff; }
-  button.btn.success { background: var(--success); color: #fff; }
-  button.btn.danger { background: var(--danger); color: #fff; }
-  button.btn.sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
-  .item-list { display: flex; flex-direction: column; gap: 8px; }
-  .item {
-    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-    background: #fff;
-  }
-  .item.low { border-left: 4px solid var(--danger); background: #fef2f2; }
-  .item-info strong { display: block; font-size: 14px; }
-  .item-info span { font-size: 12px; color: var(--muted); }
-  .badge {
-    display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 600;
-    margin-left: 4px;
-  }
-  .badge.paid { background: #dcfce7; color: #166534; }
-  .badge.pending { background: #fef3c7; color: #92400e; }
-  .badge.udhaar { background: #fee2e2; color: #991b1b; }
-  .qty-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .empty { text-align: center; color: var(--muted); padding: 18px 8px; font-size: 13px; }
-  .bill-preview {
-    border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; background: #fff;
-    margin-top: 10px;
-  }
-  .bill-head {
-    display: flex; align-items: center; gap: 12px; border-bottom: 1px dashed #cbd5e1;
-    padding-bottom: 10px; margin-bottom: 10px;
-  }
-  .bill-logo {
-    width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  .bill-meta { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
-  .qr-box { text-align: center; border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: #fafafa; }
-  .qr-box img { width: 112px; height: 112px; object-fit: contain; display: block; margin: 0 auto; }
-  .qr-box small { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
-  @media print {
-    header, .tabs, #tab-stock, #tab-staff, #billFormCard .row, #billFormCard .btn-row, #billListCard { display: none !important; }
-    body { background: #fff; padding: 0; }
-    main { max-width: 100%; margin: 0; padding: 0; }
-    .bill-preview { border: none; }
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hind Hardware App</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a355c;
+      --accent: #e67e22;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .logo-box {
+      width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+      flex-shrink: 0; overflow: hidden;
+    }
+    header h1 { margin: 0; font-size: 18px; line-height: 1.2; }
+    header p { margin: 2px 0 0; font-size: 11px; opacity: 0.9; }
+    .tabs {
+      display: flex; background: #fff; border-bottom: 1px solid var(--border);
+      position: sticky; top: 76px; z-index: 15;
+    }
+    .tab-btn {
+      flex: 1; padding: 12px 6px; border: none; background: none; font-size: 13px;
+      font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .container { padding: 12px; max-width: 720px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--primary-dark); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .summary-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .stat .value { font-size: 20px; font-weight: 800; margin-top: 2px; color: var(--text); }
+    .stat .value.red { color: var(--danger); }
+    .stat .value.green { color: var(--success); }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .btn {
+      padding: 9px 12px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: #e5e7eb; color: var(--text); }
+    .btn-sm { padding: 6px 9px; font-size: 12px; border-radius: 6px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-title { font-weight: 700; font-size: 14px; }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700;
+    }
+    .badge-low { background: #fee2e2; color: var(--danger); }
+    .badge-ok { background: #dcfce7; color: var(--success); }
+    .badge-due { background: #fef3c7; color: var(--warning); }
+    .cart-box {
+      border: 1px dashed var(--primary); border-radius: 10px; padding: 10px; background: #f8fbff; margin-top: 10px;
+    }
+    .cart-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    .cart-table th, .cart-table td { border-bottom: 1px solid var(--border); padding: 6px 4px; text-align: left; }
+    .cart-table th { color: var(--muted); font-weight: 700; }
+    .cart-table input { padding: 4px; font-size: 12px; width: 58px; }
+    .catalog-list {
+      max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 6px;
+    }
+    .catalog-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .catalog-item:last-child { border-bottom: none; }
+    .bill-preview {
+      border: 1px solid #d1d5db; border-radius: 10px; padding: 12px; background: #fff; margin-top: 10px;
+    }
+    .bill-header { border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 8px; }
+    .bill-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; border-top: 1px dashed #ccc; padding-top: 8px; }
+    .qr-box { text-align: center; font-size: 10px; color: var(--muted); }
+    .qr-box img { width: 78px; height: 78px; object-fit: contain; border: 1px solid #ddd; border-radius: 6px; }
+    @media print {
+      header, .tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .bill-preview { border: none; }
+    }
+  </style>
 </head>
 <body>
 
 <header>
-  <div class="logo-box" id="logoBox">
-    <img src="./logo.png" alt="Hind Hardware Logo" onerror="this.remove(); document.getElementById('logoBox').textContent='HH';" />
-  </div>
-  <div class="brand">
+  <div class="logo-box">HH</div>
+  <div>
     <h1>Hind Hardware and Electric</h1>
     <p>Bokhra, Sitamarhi, Bihar (843318) • Mob: 9199222322</p>
   </div>
 </header>
 
-<nav class="tabs">
-  <button class="tab-btn active" onclick="switchTab('stock', this)">Stock & Items</button>
-  <button class="tab-btn" onclick="switchTab('staff', this)">Staff Kharcha</button>
-  <button class="tab-btn" onclick="switchTab('bills', this)">Customer Bills</button>
-</nav>
+<div class="tabs">
+  <button class="tab-btn" data-tab="stock">Stock & Items</button>
+  <button class="tab-btn" data-tab="staff">Staff Kharcha</button>
+  <button class="tab-btn active" data-tab="bills">Customer Bills</button>
+</div>
 
-<main>
-  <section id="tab-stock" class="panel active">
-    <div class="stats">
-      <div class="stat"><div class="label">Total Items</div><div class="value" id="statTotal">0</div></div>
-      <div class="stat"><div class="label">Low Stock Alerts</div><div class="value" style="color:var(--danger)" id="statLow">0</div></div>
-    </div>
-    <div class="card">
-      <h2>Add / Update Stock Item</h2>
-      <div class="row">
-        <input id="itemName" placeholder="Item name (e.g., CPVC Pipe 1 inch)" />
-        <select id="itemCat">
-          <option value="Plumbing">Plumbing</option>
-          <option value="Sanitaryware">Sanitaryware</option>
-          <option value="Door Fittings">Door Fittings</option>
-          <option value="Hardware">Hardware</option>
-          <option value="Electrical">Electrical</option>
-          <option value="Handpump">Handpump</option>
-          <option value="Paint & Putty">Paint & Putty</option>
-        </select>
-      </div>
-      <div class="row">
-        <input id="itemQty" type="number" step="0.01" placeholder="Quantity" />
-        <select id="itemUnit">
-          <option>pcs</option><option>kg</option><option>g</option><option>L</option><option>ml</option>
-          <option>box</option><option>m</option><option>ft</option><option>set</option><option>bag</option>
-        </select>
-        <input id="itemMin" type="number" step="0.01" placeholder="Min alert qty" />
-      </div>
-      <div class="btn-row">
-        <button class="btn" onclick="addStockItem()">Add Item</button>
-        <button class="btn accent" onclick="loadFullList()">Load Full List</button>
-        <button class="btn success" onclick="exportStockCSV()">Export CSV</button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="row">
-        <input id="searchStock" placeholder="Search item or category..." oninput="renderStock()" />
-        <select id="filterCat" onchange="renderStock()">
-          <option value="">All Categories</option>
-          <option>Plumbing</option><option>Sanitaryware</option><option>Door Fittings</option>
-          <option>Hardware</option><option>Electrical</option><option>Handpump</option><option>Paint & Putty</option>
-        </select>
-      </div>
-      <div id="stockList" class="item-list"></div>
-    </div>
-  </section>
+<div class="container">
 
-  <section id="tab-staff" class="panel">
-    <div class="stats">
-      <div class="stat"><div class="label">Total Kharcha</div><div class="value" id="statStaffTotal">₹0</div></div>
-      <div class="stat"><div class="label">Pending</div><div class="value" style="color:var(--warning)" id="statStaffPending">₹0</div></div>
-    </div>
-    <div class="card">
-      <h2>Add Staff Expense</h2>
-      <div class="row">
-        <input id="staffName" placeholder="Staff name (e.g., Aftab)" />
-        <select id="staffType">
-          <option>Salary</option><option>Advance</option><option>Chai-Khana</option><option>Transport</option><option>Other</option>
-        </select>
+  <!-- CUSTOMER BILLS TAB (KHATABOOK STYLE) -->
+  <div id="bills" class="section active">
+    <div class="summary-row no-print">
+      <div class="stat">
+        <div class="label">Total Bills</div>
+        <div class="value" id="statTotalBills">₹0</div>
       </div>
-      <div class="row">
-        <input id="staffAmt" type="number" placeholder="Amount (₹)" />
-        <select id="staffStatus"><option>Paid</option><option>Pending</option></select>
-        <input id="staffDate" type="date" />
+      <div class="stat">
+        <div class="label">Total Udhaar</div>
+        <div class="value red" id="statTotalUdhaar">₹0</div>
       </div>
-      <div class="btn-row">
-        <button class="btn" onclick="addStaffExpense()">Save Kharcha</button>
-      </div>
-    </div>
-    <div class="card">
-      <div id="staffList" class="item-list"></div>
-    </div>
-  </section>
-
-  <section id="tab-bills" class="panel">
-    <div class="stats">
-      <div class="stat"><div class="label">Total Bills</div><div class="value" id="statBillTotal">₹0</div></div>
-      <div class="stat"><div class="label">Total Udhaar</div><div class="value" style="color:var(--danger)" id="statBillUdhaar">₹0</div></div>
     </div>
 
-    <div class="card" id="billFormCard">
-      <h2>Add Customer Bill</h2>
-      <div class="row">
-        <input id="custName" placeholder="Customer name" oninput="syncBillPreview()" />
-        <input id="custPhone" type="tel" placeholder="Customer WhatsApp (10 digit)" oninput="syncBillPreview()" />
-        <input id="billAmt" type="number" placeholder="Amount (₹)" oninput="syncBillPreview()" />
+    <div class="card no-print">
+      <h2>Add Customer Bill (Multi-Item)</h2>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="custName" placeholder="Customer name" />
+        <input type="tel" id="custPhone" placeholder="WhatsApp number" />
       </div>
-      <div class="row">
-        <input id="billNote" placeholder="Items / Note" oninput="syncBillPreview()" />
-        <select id="billStatus" onchange="syncBillPreview()"><option>Paid</option><option>Pending</option><option>Udhaar</option></select>
-        <input id="billDate" type="date" onchange="syncBillPreview()" />
-      </div>
-      <div class="btn-row">
-        <button class="btn" onclick="addCustomerBill()">Save Bill</button>
-        <button class="btn success" onclick="shareActiveBillWhatsApp()">WhatsApp Bill</button>
-        <button class="btn accent" onclick="shareActiveBillAny()">Share / App</button>
-        <button class="btn secondary" onclick="window.print()">Print / PDF</button>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="date" id="billDate" />
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);">
+          <input type="checkbox" id="autoDeductStock" checked style="width:auto;" />
+          Stock se auto-minus
+        </label>
       </div>
 
-      <div class="bill-preview" id="billPreview">
-        <div class="bill-head">
-          <img src="./logo.png" alt="Logo" class="bill-logo" onerror="this.style.display='none'" />
+      <!-- SEARCH & ADD FROM STOCK -->
+      <div style="margin-top:10px;">
+        <label style="font-size:12px;font-weight:700;color:var(--primary-dark);">Stock se item jodein:</label>
+        <input type="text" id="billItemSearch" placeholder="Search item (e.g. pipe, elbow, solvent)..." style="margin-top:4px;" />
+        <div class="catalog-list" id="billCatalogList"></div>
+      </div>
+
+      <!-- CUSTOM ITEM QUICK ADD -->
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+        <label style="font-size:12px;font-weight:700;color:var(--primary-dark);">+ Custom / naya item jodein:</label>
+        <div class="grid-3" style="margin-top:4px;">
+          <input type="text" id="customName" placeholder="Item name" />
+          <input type="number" id="customQty" placeholder="Qty" value="1" min="0.1" step="0.1" />
+          <input type="number" id="customRate" placeholder="Rate ₹" min="0" />
+        </div>
+        <button class="btn btn-light btn-sm" style="margin-top:6px;width:100%;" onclick="addCustomItemToCart()">+ Add Custom Item</button>
+      </div>
+
+      <!-- CURRENT BILL CART -->
+      <div class="cart-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;color:var(--primary-dark);">Current Bill Items (<span id="cartCount">0</span>)</strong>
+          <button class="btn btn-light btn-sm" onclick="clearCart()">Clear</button>
+        </div>
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Rate</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+        <div class="grid-2" style="margin-top:10px;align-items:center;">
           <div>
-            <strong style="font-size:15px;">Hind Hardware and Electric</strong>
-            <div style="font-size:12px;color:var(--muted);">Bokhra, Sitamarhi, Bihar (843318) • Mob: 9199222322</div>
+            <label style="font-size:11px;color:var(--muted);">Jama / Received (₹)</label>
+            <input type="number" id="receivedAmt" placeholder="0" min="0" oninput="renderCartTotals()" />
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;color:var(--muted);">Grand Total: <strong style="font-size:16px;color:var(--text);" id="cartGrandTotal">₹0</strong></div>
+            <div style="font-size:12px;color:var(--danger);font-weight:700;">Udhaar / Due: <span id="cartDueAmt">₹0</span></div>
           </div>
         </div>
-        <div class="bill-meta">
-          <div style="font-size:13px;line-height:1.55;">
-            <div><strong>Customer:</strong> <span id="prevCust">-</span></div>
-            <div><strong>Date:</strong> <span id="prevDate">-</span> • <strong>Status:</strong> <span id="prevStatus">Paid</span></div>
-            <div><strong>Items:</strong> <span id="prevNote">General bill</span></div>
-            <div style="font-size:16px;margin-top:4px;"><strong>Total: ₹<span id="prevAmt">0</span></strong></div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Pay to: MD REZAULLAH • UPI: 9576848425@barodampay</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveBill()">Save Bill</button>
+        <button class="btn btn-success" onclick="shareWhatsApp()">WhatsApp Bill</button>
+        <button class="btn btn-accent" onclick="shareNative()">Share / App</button>
+        <button class="btn btn-light" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+
+    <!-- LIVE BILL PREVIEW -->
+    <div class="card">
+      <div class="bill-preview" id="billPreview">
+        <div class="bill-header">
+          <strong style="font-size:16px;color:var(--primary-dark);">Hind Hardware and Electric</strong>
+          <div style="font-size:11px;color:var(--muted);">Bokhra, Sitamarhi, Bihar (843318) • Mob: 9199222322</div>
+        </div>
+        <div style="font-size:12px;margin-bottom:6px;">
+          <div><strong>Customer:</strong> <span id="prevCust">Customer</span> &nbsp;|&nbsp; <strong>Date:</strong> <span id="prevDate"></span></div>
+          <div><strong>Status:</strong> <span id="prevStatus">Paid</span></div>
+        </div>
+        <table class="cart-table">
+          <thead>
+            <tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>
+          </thead>
+          <tbody id="prevItemsBody"></tbody>
+        </table>
+        <div class="bill-footer">
+          <div style="font-size:13px;">
+            <div><strong>Total: ₹<span id="prevTotal">0</span></strong></div>
+            <div style="font-size:12px;color:var(--success);">Paid: ₹<span id="prevPaid">0</span></div>
+            <div style="font-size:12px;color:var(--danger);">Due: ₹<span id="prevDue">0</span></div>
+            <div style="font-size:10px;color:var(--muted);margin-top:4px;">UPI: 9576848425@barodampay</div>
           </div>
           <div class="qr-box">
-            <img src="./qr.png" alt="UPI QR Code" onerror="this.alt='qr.png missing'" />
-            <small>Scan to Pay (UPI)</small>
+            <img src="qr.png" alt="UPI QR" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+            <div style="display:none;padding:6px;border:1px dashed #aaa;border-radius:6px;">UPI:<br/>9576848425@barodampay</div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="card" id="billListCard">
-      <h2>Saved Bills</h2>
-      <div id="billList" class="item-list"></div>
+    <!-- SAVED BILLS HISTORY -->
+    <div class="card no-print">
+      <h2>Saved Bills History</h2>
+      <div id="savedBillsList"></div>
     </div>
-  </section>
-</main>
+  </div>
+
+  <!-- STOCK & ITEMS TAB -->
+  <div id="stock" class="section">
+    <div class="card">
+      <h2>Add / Update Stock Item</h2>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="stockName" placeholder="Item name (e.g. 25mm CPVC Pipe)" />
+        <input type="number" id="stockRate" placeholder="Rate ₹" min="0" />
+      </div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <input type="number" id="stockQty" placeholder="Qty" min="0" step="0.1" />
+        <select id="stockUnit">
+          <option value="pcs">pcs</option>
+          <option value="m">m</option>
+          <option value="ft">ft</option>
+          <option value="kg">kg</option>
+          <option value="g">g</option>
+          <option value="L">L</option>
+          <option value="ml">ml</option>
+          <option value="box">box</option>
+          <option value="set">set</option>
+          <option value="bag">bag</option>
+        </select>
+        <input type="number" id="stockMin" placeholder="Min Alert" value="5" min="0" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addStockItem()">Add Item</button>
+        <button class="btn btn-light" onclick="loadSamplePlumbing()">Load Plumbing List</button>
+        <button class="btn btn-light" onclick="exportStockCSV()">Export CSV</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Your Stock List</h2>
+      <input type="text" id="stockSearch" placeholder="Search stock..." style="margin-bottom:8px;" oninput="renderStock()" />
+      <div id="stockList"></div>
+    </div>
+  </div>
+
+  <!-- STAFF KHARCHA TAB -->
+  <div id="staff" class="section">
+    <div class="card">
+      <h2>Add Staff Kharcha</h2>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="staffName" value="Aftab" placeholder="Staff name" />
+        <input type="number" id="staffAmt" placeholder="Amount ₹" min="0" />
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="staffNote" placeholder="Note (e.g. nashta, advance)" />
+        <input type="date" id="staffDate" />
+      </div>
+      <button class="btn btn-primary" onclick="addStaffExpense()">Save Kharcha</button>
+    </div>
+    <div class="card">
+      <h2>Kharcha History (Total: ₹<span id="staffTotal">0</span>)</h2>
+      <div id="staffList"></div>
+    </div>
+  </div>
+
+</div>
 
 <script>
-const SHOP_INFO = {
-  name: 'Hind Hardware and Electric',
-  address: 'Bokhra, Sitamarhi, Bihar (843318)',
-  phone: '9199222322',
-  upiName: 'MD REZAULLAH',
-  upiId: '9576848425@barodampay'
-};
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('billDate').value = today;
+  document.getElementById('staffDate').value = today;
 
-const STORAGE_KEYS = { stock: 'hh_stock_v1', staff: 'hh_staff_v1', bills: 'hh_bills_v1' };
-const DEFAULT_FULL_LIST = [
-  { name: 'CPVC Pipe 1 inch', cat: 'Plumbing', qty: 20, unit: 'pcs', min: 5 },
-  { name: 'CPVC Elbow 1 inch', cat: 'Plumbing', qty: 40, unit: 'pcs', min: 10 },
-  { name: 'UPVC Tee 1 inch', cat: 'Plumbing', qty: 25, unit: 'pcs', min: 8 },
-  { name: 'Teflon Tape', cat: 'Plumbing', qty: 30, unit: 'pcs', min: 10 },
-  { name: 'CPVC Solvent Cement', cat: 'Plumbing', qty: 10, unit: 'pcs', min: 3 },
-  { name: 'Brass Bib Cock', cat: 'Sanitaryware', qty: 12, unit: 'pcs', min: 4 },
-  { name: 'Angle Valve', cat: 'Sanitaryware', qty: 15, unit: 'pcs', min: 5 },
-  { name: 'PVC Flush Tank', cat: 'Sanitaryware', qty: 4, unit: 'pcs', min: 2 },
-  { name: 'SS Hinges 4 inch', cat: 'Door Fittings', qty: 30, unit: 'pcs', min: 10 },
-  { name: 'Tower Bolt 6 inch', cat: 'Door Fittings', qty: 20, unit: 'pcs', min: 6 },
-  { name: 'Door Aldrop 10 inch', cat: 'Door Fittings', qty: 10, unit: 'pcs', min: 3 },
-  { name: 'Iron Nails 2 inch', cat: 'Hardware', qty: 25, unit: 'kg', min: 5 },
-  { name: 'Binding Wire', cat: 'Hardware', qty: 18, unit: 'kg', min: 5 },
-  { name: 'Asbestos Hook Set', cat: 'Hardware', qty: 12, unit: 'set', min: 4 },
-  { name: 'Handpump Handle', cat: 'Handpump', qty: 6, unit: 'pcs', min: 2 },
-  { name: 'Handpump Washer Set', cat: 'Handpump', qty: 15, unit: 'set', min: 5 },
-  { name: 'Copper Wire 2.5 sq mm', cat: 'Electrical', qty: 6, unit: 'box', min: 2 },
-  { name: 'Modular Switch 10A', cat: 'Electrical', qty: 40, unit: 'pcs', min: 10 },
-  { name: 'Modular Socket 16A', cat: 'Electrical', qty: 18, unit: 'pcs', min: 5 },
-  { name: 'Wall Putty 20 kg', cat: 'Paint & Putty', qty: 10, unit: 'bag', min: 3 },
-  { name: 'Acrylic Distemper', cat: 'Paint & Putty', qty: 8, unit: 'L', min: 2 }
-];
+  let stock = JSON.parse(localStorage.getItem('hh_stock') || '[]');
+  let bills = JSON.parse(localStorage.getItem('hh_bills') || '[]');
+  let staffExpenses = JSON.parse(localStorage.getItem('hh_staff') || '[]');
+  let cart = [];
 
-let stock = JSON.parse(localStorage.getItem(STORAGE_KEYS.stock) || '[]');
-let staff = JSON.parse(localStorage.getItem(STORAGE_KEYS.staff) || '[]');
-let bills = JSON.parse(localStorage.getItem(STORAGE_KEYS.bills) || '[]');
-let activeBill = null;
+  // Default starter items if empty
+  if (stock.length === 0) {
+    stock = [
+      { id: 1, name: '25mm CPVC Pipe (10ft)', rate: 180, qty: 20, unit: 'pcs', min: 5 },
+      { id: 2, name: '25mm CPVC Elbow', rate: 15, qty: 50, unit: 'pcs', min: 10 },
+      { id: 3, name: '25mm CPVC Tee', rate: 22, qty: 40, unit: 'pcs', min: 10 },
+      { id: 4, name: 'CPVC Solvent (100ml)', rate: 95, qty: 15, unit: 'pcs', min: 4 },
+      { id: 5, name: 'Teflon Tape', rate: 15, qty: 30, unit: 'pcs', min: 10 },
+      { id: 6, name: 'Bib Cock Tap', rate: 180, qty: 12, unit: 'pcs', min: 4 }
+    ];
+    saveData();
+  }
 
-function saveAll() {
-  localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify(stock));
-  localStorage.setItem(STORAGE_KEYS.staff, JSON.stringify(staff));
-  localStorage.setItem(STORAGE_KEYS.bills, JSON.stringify(bills));
-}
+  function saveData() {
+    localStorage.setItem('hh_stock', JSON.stringify(stock));
+    localStorage.setItem('hh_bills', JSON.stringify(bills));
+    localStorage.setItem('hh_staff', JSON.stringify(staffExpenses));
+  }
 
-function switchTab(name, btn) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  btn.classList.add('active');
-}
-
-function addStockItem() {
-  const name = document.getElementById('itemName').value.trim();
-  const cat = document.getElementById('itemCat').value;
-  const qty = parseFloat(document.getElementById('itemQty').value) || 0;
-  const unit = document.getElementById('itemUnit').value;
-  const min = parseFloat(document.getElementById('itemMin').value) || 0;
-  if (!name) return alert('Enter item name');
-  stock.unshift({ id: Date.now(), name, cat, qty, unit, min });
-  saveAll();
-  document.getElementById('itemName').value = '';
-  document.getElementById('itemQty').value = '';
-  document.getElementById('itemMin').value = '';
-  renderStock();
-}
-
-function loadFullList() {
-  const existing = new Set(stock.map(i => i.name.toLowerCase()));
-  DEFAULT_FULL_LIST.forEach((item, idx) => {
-    if (!existing.has(item.name.toLowerCase())) {
-      stock.push({ id: Date.now() + idx, ...item });
-    }
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'bills') { renderCatalog(); renderCart(); renderBills(); }
+      if (btn.dataset.tab === 'stock') renderStock();
+      if (btn.dataset.tab === 'staff') renderStaff();
+    });
   });
-  saveAll();
-  renderStock();
-}
 
-function changeQty(id, delta) {
-  const item = stock.find(i => i.id === id);
-  if (!item) return;
-  item.qty = Math.max(0, +(item.qty + delta).toFixed(2));
-  saveAll();
-  renderStock();
-}
+  // BILL CATALOG & CART
+  document.getElementById('billItemSearch').addEventListener('input', renderCatalog);
+  document.getElementById('custName').addEventListener('input', renderCartTotals);
+  document.getElementById('billDate').addEventListener('change', renderCartTotals);
 
-function deleteStock(id) {
-  stock = stock.filter(i => i.id !== id);
-  saveAll();
-  renderStock();
-}
-
-function renderStock() {
-  const q = document.getElementById('searchStock').value.toLowerCase();
-  const fc = document.getElementById('filterCat').value;
-  const filtered = stock.filter(i =>
-    (!fc || i.cat === fc) &&
-    (i.name.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q))
-  );
-  document.getElementById('statTotal').textContent = stock.length;
-  document.getElementById('statLow').textContent = stock.filter(i => i.qty <= i.min).length;
-  const list = document.getElementById('stockList');
-  if (!filtered.length) {
-    list.innerHTML = '<div class="empty">No items yet. Tap <b>Load Full List</b> to add starter hardware stock.</div>';
-    return;
-  }
-  list.innerHTML = filtered.map(i => `
-    <div class="item ${i.qty <= i.min ? 'low' : ''}">
-      <div class="item-info">
-        <strong>${i.name}</strong>
-        <span>${i.cat} • Min alert: ${i.min} ${i.unit}</span>
-      </div>
-      <div class="qty-controls">
-        <button class="btn secondary sm" onclick="changeQty(${i.id}, -1)">-</button>
-        <strong>${i.qty} ${i.unit}</strong>
-        <button class="btn sm" onclick="changeQty(${i.id}, 1)">+</button>
-        <button class="btn danger sm" onclick="deleteStock(${i.id})">×</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function exportStockCSV() {
-  const rows = [['Name', 'Category', 'Quantity', 'Unit', 'Min Alert']];
-  stock.forEach(i => rows.push([`"${i.name.replace(/"/g,'""')}"`, i.cat, i.qty, i.unit, i.min]));
-  const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'hind-hardware-stock.csv';
-  a.click();
-}
-
-function addStaffExpense() {
-  const name = document.getElementById('staffName').value.trim();
-  const type = document.getElementById('staffType').value;
-  const amt = parseFloat(document.getElementById('staffAmt').value) || 0;
-  const status = document.getElementById('staffStatus').value;
-  const date = document.getElementById('staffDate').value || new Date().toISOString().slice(0,10);
-  if (!name || !amt) return alert('Enter staff name and amount');
-  staff.unshift({ id: Date.now(), name, type, amt, status, date });
-  saveAll();
-  document.getElementById('staffAmt').value = '';
-  renderStaff();
-}
-
-function toggleStaffStatus(id) {
-  const s = staff.find(x => x.id === id);
-  if (!s) return;
-  s.status = s.status === 'Paid' ? 'Pending' : 'Paid';
-  saveAll();
-  renderStaff();
-}
-
-function deleteStaff(id) {
-  staff = staff.filter(x => x.id !== id);
-  saveAll();
-  renderStaff();
-}
-
-function renderStaff() {
-  const total = staff.reduce((a, b) => a + b.amt, 0);
-  const pending = staff.filter(x => x.status === 'Pending').reduce((a, b) => a + b.amt, 0);
-  document.getElementById('statStaffTotal').textContent = '₹' + total.toFixed(0);
-  document.getElementById('statStaffPending').textContent = '₹' + pending.toFixed(0);
-  const list = document.getElementById('staffList');
-  if (!staff.length) {
-    list.innerHTML = '<div class="empty">No staff kharcha recorded yet.</div>';
-    return;
-  }
-  list.innerHTML = staff.map(s => `
-    <div class="item">
-      <div class="item-info">
-        <strong>${s.name} — ₹${s.amt} <span class="badge ${s.status.toLowerCase()}">${s.status}</span></strong>
-        <span>${s.type} • ${s.date}</span>
-      </div>
-      <div class="qty-controls">
-        <button class="btn secondary sm" onclick="toggleStaffStatus(${s.id})">Toggle</button>
-        <button class="btn danger sm" onclick="deleteStaff(${s.id})">×</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function getCurrentBillData() {
-  const today = new Date().toISOString().slice(0, 10);
-  return {
-    name: document.getElementById('custName').value.trim() || 'Customer',
-    phone: document.getElementById('custPhone').value.trim(),
-    amt: parseFloat(document.getElementById('billAmt').value) || 0,
-    note: document.getElementById('billNote').value.trim() || 'General bill',
-    status: document.getElementById('billStatus').value,
-    date: document.getElementById('billDate').value || today
-  };
-}
-
-function syncBillPreview(customBill) {
-  const b = customBill || getCurrentBillData();
-  activeBill = b;
-  document.getElementById('prevCust').textContent = b.name || '-';
-  document.getElementById('prevDate').textContent = b.date;
-  document.getElementById('prevStatus').textContent = b.status;
-  document.getElementById('prevNote').textContent = b.note || 'General bill';
-  document.getElementById('prevAmt').textContent = Number(b.amt || 0).toFixed(0);
-}
-
-function buildBillText(b) {
-  const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
-  return [
-    `*${SHOP_INFO.name}*`,
-    `${SHOP_INFO.address}`,
-    `Mob: ${SHOP_INFO.phone}`,
-    `Date: ${b.date}`,
-    `Customer: ${b.name}`,
-    `Items: ${b.note || 'General bill'}`,
-    `Amount: ₹${Number(b.amt || 0).toFixed(0)} (${b.status})`,
-    `Pay UPI: ${SHOP_INFO.upiId} (${SHOP_INFO.upiName})`,
-    `QR: ${baseUrl}qr.png`
-  ].join('\n');
-}
-
-function shareActiveBillWhatsApp(billObj) {
-  const b = billObj || activeBill || getCurrentBillData();
-  let digits = (b.phone || '').replace(/\D/g, '');
-  if (digits.length === 10) digits = '91' + digits;
-  const text = encodeURIComponent(buildBillText(b));
-  const url = digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`;
-  window.open(url, '_blank');
-}
-
-async function shareActiveBillAny(billObj) {
-  const b = billObj || activeBill || getCurrentBillData();
-  const text = buildBillText(b);
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: `${SHOP_INFO.name} Bill`, text });
+  function renderCatalog() {
+    const q = document.getElementById('billItemSearch').value.toLowerCase();
+    const list = document.getElementById('billCatalogList');
+    const filtered = stock.filter(i => i.name.toLowerCase().includes(q));
+    if (filtered.length === 0) {
+      list.innerHTML = '<div style="padding:10px;font-size:12px;color:#6b7280;">Koi item nahi mila. Neeche Custom Item se jodein.</div>';
       return;
-    } catch (e) {}
-  }
-  window.print();
-}
-
-function addCustomerBill() {
-  const name = document.getElementById('custName').value.trim();
-  const phone = document.getElementById('custPhone').value.trim();
-  const amt = parseFloat(document.getElementById('billAmt').value) || 0;
-  const note = document.getElementById('billNote').value.trim();
-  const status = document.getElementById('billStatus').value;
-  const date = document.getElementById('billDate').value || new Date().toISOString().slice(0,10);
-  if (!name || !amt) return alert('Enter customer name and amount');
-  const newBill = { id: Date.now(), name, phone, amt, note, status, date };
-  bills.unshift(newBill);
-  saveAll();
-  syncBillPreview(newBill);
-  document.getElementById('custName').value = '';
-  document.getElementById('custPhone').value = '';
-  document.getElementById('billAmt').value = '';
-  document.getElementById('billNote').value = '';
-  renderBills();
-}
-
-function loadBillToPreview(id) {
-  const b = bills.find(x => x.id === id);
-  if (!b) return;
-  document.getElementById('custName').value = b.name;
-  document.getElementById('custPhone').value = b.phone || '';
-  document.getElementById('billAmt').value = b.amt;
-  document.getElementById('billNote').value = b.note || '';
-  document.getElementById('billStatus').value = b.status;
-  document.getElementById('billDate').value = b.date;
-  syncBillPreview(b);
-  document.getElementById('billPreview').scrollIntoView({ behavior: 'smooth' });
-}
-
-function cycleBillStatus(id) {
-  const order = ['Paid', 'Pending', 'Udhaar'];
-  const b = bills.find(x => x.id === id);
-  if (!b) return;
-  b.status = order[(order.indexOf(b.status) + 1) % order.length];
-  saveAll();
-  renderBills();
-}
-
-function deleteBill(id) {
-  bills = bills.filter(x => x.id !== id);
-  saveAll();
-  renderBills();
-}
-
-function renderBills() {
-  const total = bills.reduce((a, b) => a + b.amt, 0);
-  const udhaar = bills.filter(x => x.status === 'Udhaar').reduce((a, b) => a + b.amt, 0);
-  document.getElementById('statBillTotal').textContent = '₹' + total.toFixed(0);
-  document.getElementById('statBillUdhaar').textContent = '₹' + udhaar.toFixed(0);
-  const list = document.getElementById('billList');
-  if (!bills.length) {
-    list.innerHTML = '<div class="empty">No customer bills yet.</div>';
-    return;
-  }
-  list.innerHTML = bills.map(b => `
-    <div class="item">
-      <div class="item-info">
-        <strong>${b.name} — ₹${b.amt} <span class="badge ${b.status.toLowerCase()}">${b.status}</span></strong>
-        <span>${b.note || 'General bill'} • ${b.date}${b.phone ? ' • ' + b.phone : ''}</span>
+    }
+    list.innerHTML = filtered.map(i => `
+      <div class="catalog-item">
+        <div>
+          <strong>${i.name}</strong>
+          <div style="font-size:11px;color:#6b7280;">₹${i.rate} / ${i.unit} • Stock: ${i.qty}</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addStockToCart(${i.id})">+ Add</button>
       </div>
-      <div class="qty-controls">
-        <button class="btn success sm" onclick="loadBillToPreview(${b.id})">View/Share</button>
-        <button class="btn secondary sm" onclick="cycleBillStatus(${b.id})">Status</button>
-        <button class="btn danger sm" onclick="deleteBill(${b.id})">×</button>
-      </div>
-    </div>
-  `).join('');
-}
+    `).join('');
+  }
 
-document.getElementById('billDate').value = new Date().toISOString().slice(0,10);
-renderStock();
-renderStaff();
-renderBills();
-syncBillPreview();
+  function addStockToCart(id) {
+    const item = stock.find(i => i.id === id);
+    if (!item) return;
+    const existing = cart.find(c => c.stockId === id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ stockId: item.id, name: item.name, qty: 1, rate: Number(item.rate) || 0, unit: item.unit });
+    }
+    renderCart();
+  }
+
+  function addCustomItemToCart() {
+    const name = document.getElementById('customName').value.trim();
+    const qty = parseFloat(document.getElementById('customQty').value) || 1;
+    const rate = parseFloat(document.getElementById('customRate').value) || 0;
+    if (!name) return alert('Item ka naam likhein');
+    cart.push({ stockId: null, name, qty, rate, unit: 'pcs' });
+    document.getElementById('customName').value = '';
+    document.getElementById('customQty').value = '1';
+    document.getElementById('customRate').value = '';
+    renderCart();
+  }
+
+  function updateCartQty(idx, val) {
+    cart[idx].qty = Math.max(0.1, parseFloat(val) || 1);
+    renderCartTotals();
+  }
+
+  function updateCartRate(idx, val) {
+    cart[idx].rate = Math.max(0, parseFloat(val) || 0);
+    renderCartTotals();
+  }
+
+  function removeCartItem(idx) {
+    cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function clearCart() {
+    cart = [];
+    document.getElementById('receivedAmt').value = '';
+    renderCart();
+  }
+
+  function renderCart() {
+    const tbody = document.getElementById('cartBody');
+    document.getElementById('cartCount').innerText = cart.length;
+    if (cart.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#6b7280;padding:10px;">Upar se "+ Add" daba kar item jodein</td></tr>';
+    } else {
+      tbody.innerHTML = cart.map((c, idx) => `
+        <tr>
+          <td><strong>${c.name}</strong></td>
+          <td><input type="number" value="${c.qty}" min="0.1" step="0.1" onchange="updateCartQty(${idx}, this.value)" /></td>
+          <td><input type="number" value="${c.rate}" min="0" onchange="updateCartRate(${idx}, this.value)" /></td>
+          <td>₹${Math.round(c.qty * c.rate)}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="removeCartItem(${idx})">×</button></td>
+        </tr>
+      `).join('');
+    }
+    renderCartTotals();
+  }
+
+  function renderCartTotals() {
+    const total = cart.reduce((s, c) => s + (c.qty * c.rate), 0);
+    const recInput = document.getElementById('receivedAmt').value;
+    const paid = recInput === '' ? total : Math.max(0, parseFloat(recInput) || 0);
+    const due = Math.max(0, total - paid);
+    document.getElementById('cartGrandTotal').innerText = '₹' + Math.round(total);
+    document.getElementById('cartDueAmt').innerText = '₹' + Math.round(due);
+
+    // Live Preview
+    document.getElementById('prevCust').innerText = document.getElementById('custName').value.trim() || 'Customer';
+    document.getElementById('prevDate').innerText = document.getElementById('billDate').value;
+    document.getElementById('prevStatus').innerText = due === 0 ? 'Paid' : (paid > 0 ? 'Partial' : 'Udhaar');
+    document.getElementById('prevTotal').innerText = Math.round(total);
+    document.getElementById('prevPaid').innerText = Math.round(paid);
+    document.getElementById('prevDue').innerText = Math.round(due);
+
+    const prevBody = document.getElementById('prevItemsBody');
+    if (cart.length === 0) {
+      prevBody.innerHTML = '<tr><td colspan="4" style="color:#6b7280;">No items added</td></tr>';
+    } else {
+      prevBody.innerHTML = cart.map(c => `
+        <tr><td>${c.name}</td><td>${c.qty} ${c.unit}</td><td>₹${c.rate}</td><td>₹${Math.round(c.qty * c.rate)}</td></tr>
+      `).join('');
+    }
+  }
+
+  function saveBill() {
+    if (cart.length === 0) return alert('Pehle kam se kam 1 item jodein');
+    const name = document.getElementById('custName').value.trim() || 'Customer';
+    const phone = document.getElementById('custPhone').value.trim();
+    const date = document.getElementById('billDate').value;
+    const total = Math.round(cart.reduce((s, c) => s + (c.qty * c.rate), 0));
+    const recInput = document.getElementById('receivedAmt').value;
+    const paid = recInput === '' ? total : Math.max(0, Math.round(parseFloat(recInput) || 0));
+    const due = Math.max(0, total - paid);
+
+    if (document.getElementById('autoDeductStock').checked) {
+      cart.forEach(c => {
+        if (c.stockId) {
+          const s = stock.find(x => x.id === c.stockId);
+          if (s) s.qty = Math.max(0, +(s.qty - c.qty).toFixed(2));
+        }
+      });
+    }
+
+    bills.unshift({ id: Date.now(), name, phone, date, items: [...cart], total, paid, due });
+    saveData();
+    renderBills();
+    renderCatalog();
+    alert('Bill save ho gaya!');
+  }
+
+  function getBillText() {
+    const name = document.getElementById('custName').value.trim() || 'Customer';
+    const date = document.getElementById('billDate').value;
+    const total = Math.round(cart.reduce((s, c) => s + (c.qty * c.rate), 0));
+    const recInput = document.getElementById('receivedAmt').value;
+    const paid = recInput === '' ? total : Math.max(0, Math.round(parseFloat(recInput) || 0));
+    const due = Math.max(0, total - paid);
+    let txt = `*Hind Hardware and Electric*\nBokhra, Sitamarhi (843318) | Mob: 9199222322\n`;
+    txt += `Customer: ${name}\nDate: ${date}\n------------------\n`;
+    cart.forEach((c, i) => {
+      txt += `${i+1}. ${c.name} (${c.qty} x ₹${c.rate}) = ₹${Math.round(c.qty * c.rate)}\n`;
+    });
+    txt += `------------------\n*Total: ₹${total}*\nPaid: ₹${paid}\nDue/Udhaar: ₹${due}\nUPI: 9576848425@barodampay`;
+    return txt;
+  }
+
+  function shareWhatsApp() {
+    if (cart.length === 0) return alert('Pehle bill mein item jodein');
+    const phone = document.getElementById('custPhone').value.replace(/\D/g, '');
+    const text = encodeURIComponent(getBillText());
+    const url = phone ? `https://wa.me/91${phone.slice(-10)}?text=${text}` : `https://wa.me/?text=${text}`;
+    window.open(url, '_blank');
+  }
+
+  function shareNative() {
+    if (cart.length === 0) return alert('Pehle bill mein item jodein');
+    const text = getBillText();
+    if (navigator.share) {
+      navigator.share({ title: 'Hind Hardware Bill', text });
+    } else {
+      navigator.clipboard.writeText(text);
+      alert('Bill text copy ho gaya!');
+    }
+  }
+
+  function renderBills() {
+    const totalBills = bills.reduce((s, b) => s + b.total, 0);
+    const totalUdhaar = bills.reduce((s, b) => s + b.due, 0);
+    document.getElementById('statTotalBills').innerText = '₹' + Math.round(totalBills);
+    document.getElementById('statTotalUdhaar').innerText = '₹' + Math.round(totalUdhaar);
+    const div = document.getElementById('savedBillsList');
+    if (bills.length === 0) {
+      div.innerHTML = '<div style="font-size:13px;color:#6b7280;">Abhi koi saved bill nahi hai.</div>';
+      return;
+    }
+    div.innerHTML = bills.map(b => `
+      <div class="item-row">
+        <div>
+          <div class="item-title">${b.name} — ₹${b.total} ${b.due > 0 ? `<span class="badge badge-due">Due ₹${b.due}</span>` : `<span class="badge badge-ok">Paid</span>`}</div>
+          <div class="item-meta">${b.date} • ${b.items.length} items</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteBill(${b.id})">Del</button>
+      </div>
+    `).join('');
+  }
+
+  function deleteBill(id) {
+    if (!confirm('Yeh bill delete karein?')) return;
+    bills = bills.filter(b => b.id !== id);
+    saveData();
+    renderBills();
+  }
+
+  // STOCK TAB
+  function addStockItem() {
+    const name = document.getElementById('stockName').value.trim();
+    const rate = parseFloat(document.getElementById('stockRate').value) || 0;
+    const qty = parseFloat(document.getElementById('stockQty').value) || 0;
+    const unit = document.getElementById('stockUnit').value;
+    const min = parseFloat(document.getElementById('stockMin').value) || 5;
+    if (!name) return alert('Item name likhein');
+    stock.push({ id: Date.now(), name, rate, qty, unit, min });
+    saveData();
+    document.getElementById('stockName').value = '';
+    document.getElementById('stockRate').value = '';
+    document.getElementById('stockQty').value = '';
+    renderStock();
+    renderCatalog();
+  }
+
+  function adjStock(id, delta) {
+    const i = stock.find(x => x.id === id);
+    if (!i) return;
+    i.qty = Math.max(0, +(i.qty + delta).toFixed(2));
+    saveData();
+    renderStock();
+  }
+
+  function loadSamplePlumbing() {
+    const samples = [
+      { name: '110mm SWR Pipe', rate: 450, qty: 10, unit: 'pcs', min: 3 },
+      { name: '75mm SWR Pipe', rate: 320, qty: 10, unit: 'pcs', min: 3 },
+      { name: '25mm Brass Elbow', rate: 85, qty: 20, unit: 'pcs', min: 5 },
+      { name: 'Gate Valve 1 inch', rate: 260, qty: 8, unit: 'pcs', min: 2 },
+      { name: 'Handpump Washer', rate: 10, qty: 50, unit: 'pcs', min: 15 }
+    ];
+    samples.forEach(s => {
+      if (!stock.some(x => x.name === s.name)) stock.push({ id: Date.now() + Math.random(), ...s });
+    });
+    saveData();
+    renderStock();
+    renderCatalog();
+  }
+
+  function exportStockCSV() {
+    let csv = 'Name,Rate,Qty,Unit,MinAlert\n';
+    stock.forEach(s => csv += `"${s.name}",${s.rate},${s.qty},${s.unit},${s.min}\n`);
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'hind-hardware-stock.csv';
+    a.click();
+  }
+
+  function renderStock() {
+    const q = document.getElementById('stockSearch').value.toLowerCase();
+    const div = document.getElementById('stockList');
+    const filtered = stock.filter(i => i.name.toLowerCase().includes(q));
+    div.innerHTML = filtered.map(i => `
+      <div class="item-row">
+        <div>
+          <div class="item-title">${i.name} ${i.qty <= i.min ? '<span class="badge badge-low">Low</span>' : ''}</div>
+          <div class="item-meta">₹${i.rate} / ${i.unit} • Stock: <strong>${i.qty}</strong></div>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-light btn-sm" onclick="adjStock(${i.id}, -1)">-</button>
+          <button class="btn btn-primary btn-sm" onclick="adjStock(${i.id}, 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // STAFF TAB
+  function addStaffExpense() {
+    const name = document.getElementById('staffName').value.trim() || 'Staff';
+    const amt = parseFloat(document.getElementById('staffAmt').value) || 0;
+    const note = document.getElementById('staffNote').value.trim();
+    const date = document.getElementById('staffDate').value;
+    if (amt <= 0) return alert('Amount likhein');
+    staffExpenses.unshift({ id: Date.now(), name, amt, note, date });
+    saveData();
+    document.getElementById('staffAmt').value = '';
+    document.getElementById('staffNote').value = '';
+    renderStaff();
+  }
+
+  function renderStaff() {
+    const total = staffExpenses.reduce((s, e) => s + e.amt, 0);
+    document.getElementById('staffTotal').innerText = Math.round(total);
+    document.getElementById('staffList').innerHTML = staffExpenses.map(e => `
+      <div class="item-row">
+        <div>
+          <div class="item-title">${e.name} — ₹${e.amt}</div>
+          <div class="item-meta">${e.date} ${e.note ? '• ' + e.note : ''}</div>
+        </div>
+      </div>
+    `).join('') || '<div style="font-size:13px;color:#6b7280;">Abhi koi entry nahi hai.</div>';
+  }
+
+  // Init
+  renderCatalog();
+  renderCart();
+  renderBills();
+  renderStock();
+  renderStaff();
 </script>
 </body>
 </html>
+
